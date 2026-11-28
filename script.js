@@ -7,59 +7,38 @@ if (test1=='Да'){
 }else {
     alert('Понятно, больше не наливаем');
 }
+const video = document.getElementById('camera');
+const startBtn = document.getElementById('startBtn');
+const stopBtn = document.getElementById('stopBtn');
 
-import com.github.sarxos.webcam.Webcam;
-import org.springframework.http.MediaType;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
+let currentStream = null;
 
-import javax.imageio.ImageIO;
-import java.awt.Dimension;
-import java.awt.image.BufferedImage;
-import java.io.ByteArrayOutputStream;
-import java.nio.charset.StandardCharsets;
-
-@RestController
-public class VideoStreamController {
-
-    private static final String BOUNDARY = "frame";
-
-    @GetMapping(value = "/video-stream", produces = "multipart/x-mixed-replace; boundary=" + BOUNDARY)
-    public StreamingResponseBody streamVideo() {
-        Webcam webcam = Webcam.getDefault();
-        if (webcam == null) {
-            throw new IllegalStateException("Камера не найдена");
-        }
-        webcam.setViewSize(new Dimension(640, 480));
-        if (!webcam.isOpen()) {
-            webcam.open();
-        }
-
-        return outputStream -> {
-            try {
-                while (!Thread.currentThread().isInterrupted()) {
-                    BufferedImage image = webcam.getImage();
-                    if (image == null) continue;
-
-                    ByteArrayOutputStream baos = new ByteArrayOutputStream();
-                    ImageIO.write(image, "jpg", baos);
-                    byte[] imageBytes = baos.toByteArray();
-
-                    String header = "--" + BOUNDARY + "\r\n" +
-                            "Content-Type: image/jpeg\r\n" +
-                            "Content-Length: " + imageBytes.length + "\r\n\r\n";
-
-                    outputStream.write(header.getBytes(StandardCharsets.UTF_8));
-                    outputStream.write(imageBytes);
-                    outputStream.write("\r\n".getBytes(StandardCharsets.UTF_8));
-                    outputStream.flush();
-
-                    Thread.sleep(40); // ~25 кадров в секунду
-                }
-            } catch (Exception e) {
-                // Клиент закрыл вкладку или оборвалось соединение
-            }
-        };
+// Функция запуска камеры
+async function startCamera() {
+    try {
+        currentStream = await navigator.mediaDevices.getUserMedia({
+            video: true,
+            audio: false
+        });
+        video.srcObject = currentStream;
+    } catch (error) {
+        console.error('Ошибка доступа к камере:', error);
+        alert('Не удалось получить доступ к камере: ' + error.message);
     }
 }
+
+// Функция остановки камеры
+function stopCamera() {
+    if (currentStream) {
+        currentStream.getTracks().forEach(track => track.stop());
+        video.srcObject = null;
+        currentStream = null;
+    }
+}
+
+// Привязка к кнопкам
+startBtn.addEventListener('click', startCamera);
+stopBtn.addEventListener('click', stopCamera);
+
+// Автоматический запуск при загрузке страницы (по желанию можно убрать)
+startCamera();
