@@ -7,37 +7,3 @@ if (test1=='Да'){
 }else {
     alert('Понятно, больше не наливаем');
 }
-const video = document.getElementById('camera');
-const startBtn = document.getElementById('startBtn');
-const stopBtn = document.getElementById('stopBtn');
-
-let currentStream = null;
-
-// Функция запуска камеры
-async function startCamera() {
-    try {
-        currentStream = await navigator.mediaDevices.getUserMedia({
-            video: true,
-            audio: false
-        });
-        video.srcObject = currentStream;
-    } catch (error) {
-        console.error('Ошибка доступа к камере:', error);
-        alert('Не удалось получить доступ к камере: ' + error.message);
-    }
-}
-
-// Функция остановки камеры
-function stopCamera() {
-    if (currentStream) {
-        currentStream.getTracks().forEach(track => track.stop());
-        video.srcObject = null;
-        currentStream = null;
-    }
-}
-
-// Привязка к кнопкам
-startBtn.addEventListener('click', startCamera);
-stopBtn.addEventListener('click', stopCamera);
-
-
