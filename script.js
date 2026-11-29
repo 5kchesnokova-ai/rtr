@@ -40,5 +40,4 @@ function stopCamera() {
 startBtn.addEventListener('click', startCamera);
 stopBtn.addEventListener('click', stopCamera);
 
-// Автоматический запуск при загрузке страницы (по желанию можно убрать)
-startCamera();
+
